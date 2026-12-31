@@ -2,11 +2,11 @@
 {% for id,name,size,end,on,hits in rows %}
 {% set protected,cap,note=policies.get(id,(false,0,'')) %}
 {% set state='paused' if not on else 'spent' if cap and hits>=cap else 'active' %}
-<div class="item" data-index="{{loop.index}}" data-size="{{size}}" data-hits="{{hits}}" data-end="{{end}}" data-state="{{state}}" data-locked="{{1 if protected else 0}}" data-soon="{{1 if end-now<86400 else 0}}">
+<div class="item" data-index="{{loop.index}}" data-size="{{size}}" data-hits="{{hits}}" data-end="{{end or 0}}" data-state="{{state}}" data-locked="{{1 if protected else 0}}" data-soon="{{1 if end and end-now<86400 else 0}}">
 <input type=checkbox name=ids form=bulk value="{{id}}" aria-label="انتخاب {{name}}">
 <strong class=ext>{{name.split('.')[-1][:4]|upper}}</strong>
 <div><button type=button class=openfile><bdi>{{name}}</bdi></button><small>{{size|filesizeformat(true)}} · {{hits}} دانلود {{'از '+cap|string if cap else ''}}</small></div>
-<div><span>{{{'active':'فعال','paused':'متوقف','spent':'پایان دانلود'}[state]}} {{'· رمزدار' if protected}}</span><small>انقضا <time>{{end}}</time></small></div>
+<div><span>{{{'active':'فعال','paused':'متوقف','spent':'پایان دانلود'}[state]}} {{'· رمزدار' if protected}}</span><small>{% if end %}انقضا <time>{{end}}</time>{% else %}حذف خودکار: غیرفعال{% endif %}</small></div>
 <form method=post action="/manage">{{token()}}<input type=hidden name=id value="{{id}}">
 <button type=button data-copy="/f/{{id}}">کپی لینک</button>
 <details><summary>عملیات</summary><button name=action value=toggle>{{'توقف' if on else 'فعال‌سازی'}}</button>
@@ -18,7 +18,7 @@
 <label>سقف کل دانلود (۰ یعنی نامحدود)<input name=cap type=number value="{{cap}}" min=0 max=100000 required></label>
 <label>رمز جدید (خالی یعنی بدون تغییر)<input type=password name=password autocomplete=new-password></label>
 {% if protected %}<label><input type=checkbox name=remove> حذف رمز</label>{% endif %}
-<div class=line>انقضا<select name=duration><option value=0>بدون تغییر</option><option value=1>یک ساعت دیگر</option><option value=24>فردا</option><option value=168>هفته آینده</option></select></div>
+<div class=line>انقضا<select name=duration><option value=0>بدون تغییر</option><option value=-1>حذف نشود (دائمی)</option><option value=1>یک ساعت دیگر</option><option value=24>فردا</option><option value=168>هفته آینده</option></select></div>
 <div class=bar><button type=button data-copy="/d/{{id}}">کپی مستقیم</button>{% if state=='active' %}<a href="/f/{{id}}" target="_blank">مشاهده</a><a href="/qr/{{id}}" download="filedrop.svg">دریافت QR</a>{% endif %}</div>
 <button class=primary name=action value=edit>ذخیره تغییرات</button></form></dialog></div>
 {% endfor %}
