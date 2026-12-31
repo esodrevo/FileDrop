@@ -15,8 +15,12 @@ function settings(){
  for(const b of all('[data-hours]'))b.setAttribute('aria-pressed',String(hours.value===b.dataset.hours))
  $('#more-time').textContent=preset?'بیشتر':hours.selectedOptions[0].text
  $('#more-time').classList.toggle('chosen',!preset)
- const date=new Date(Date.now()+Number(hours.value)*3600000)
- $('#expiry-time').textContent='اگر الان بفرستی، تا '+date.toLocaleString('fa-IR',{weekday:'long',hour:'2-digit',minute:'2-digit',day:'numeric',month:'long'})+' می‌مونه.'
+ if(Number(hours.value)===0){
+  $('#expiry-time').textContent='فایل به‌صورت خودکار حذف نمی‌شود (تا زمان حذف دستی باقی می‌ماند).'
+ }else{
+  const date=new Date(Date.now()+Number(hours.value)*3600000)
+  $('#expiry-time').textContent='اگر الان بفرستی، تا '+date.toLocaleString('fa-IR',{weekday:'long',hour:'2-digit',minute:'2-digit',day:'numeric',month:'long'})+' می‌مونه.'
+ }
  cap.hidden=cap.disabled=mode.value!=='custom'
  cap.required=!cap.disabled
  $('.pass-field').hidden=pw.disabled=!$('#lock').checked
