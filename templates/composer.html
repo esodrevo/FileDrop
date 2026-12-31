@@ -26,7 +26,7 @@
           <button type="button" data-hours="24" aria-pressed="true">۱ روز</button>
           <button type="button" data-hours="168">۷ روز</button>
           <div class="other-time"><span id="more-time">بیشتر</span><select id="hours" aria-label="زمان حذف خودکار">
-          {% for n,t in [(1/6,'۱۰ دقیقه'),(0.5,'۳۰ دقیقه'),(1,'۱ ساعت'),(6,'۶ ساعت'),(12,'۱۲ ساعت'),(24,'۱ روز'),(72,'۳ روز'),(168,'۷ روز')] %}<option value="{{n}}" {{'selected' if n==24}}>{{t}}</option>{% endfor %}
+          {% for n,t in [(1/6,'۱۰ دقیقه'),(0.5,'۳۰ دقیقه'),(1,'۱ ساعت'),(6,'۶ ساعت'),(12,'۱۲ ساعت'),(24,'۱ روز'),(72,'۳ روز'),(168,'۷ روز'),(0,'حذف نشود')] %}<option value="{{n}}" {{'selected' if n==24}}>{{t}}</option>{% endfor %}
           </select></div>
         </div>
         <small id="expiry-time"></small>
