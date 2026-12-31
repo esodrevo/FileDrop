@@ -15,8 +15,12 @@ function settings(){
  for(const b of all('[data-hours]'))b.setAttribute('aria-pressed',String(hours.value===b.dataset.hours))
  $('#more-time').textContent=preset?'More':hours.selectedOptions[0].text
  $('#more-time').classList.toggle('chosen',!preset)
- const date=new Date(Date.now()+Number(hours.value)*3600000)
- $('#expiry-time').textContent='Expires '+date.toLocaleString('en-US',{weekday:'long',hour:'2-digit',minute:'2-digit',day:'numeric',month:'long'})+' local time.'
+ if(Number(hours.value)===0){
+  $('#expiry-time').textContent='Will not be deleted automatically (stays until deleted manually).'
+ }else{
+  const date=new Date(Date.now()+Number(hours.value)*3600000)
+  $('#expiry-time').textContent='Expires '+date.toLocaleString('en-US',{weekday:'long',hour:'2-digit',minute:'2-digit',day:'numeric',month:'long'})+' local time.'
+ }
  cap.hidden=cap.disabled=mode.value!=='custom'
  cap.required=!cap.disabled
  $('.pass-field').hidden=pw.disabled=!$('#lock').checked
