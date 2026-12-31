@@ -26,7 +26,7 @@
           <button type="button" data-hours="24" aria-pressed="true">1 day</button>
           <button type="button" data-hours="168">7 days</button>
           <div class="other-time"><span id="more-time">More</span><select id="hours" aria-label="Delete after">
-          {% for n,t in [(1/6,'10 minutes'),(0.5,'30 minutes'),(1,'1 hour'),(6,'6 hours'),(12,'12 hours'),(24,'1 day'),(72,'3 days'),(168,'7 days')] %}<option value="{{n}}" {{'selected' if n==24}}>{{t}}</option>{% endfor %}
+          {% for n,t in [(1/6,'10 minutes'),(0.5,'30 minutes'),(1,'1 hour'),(6,'6 hours'),(12,'12 hours'),(24,'1 day'),(72,'3 days'),(168,'7 days'),(0,'Do not delete')] %}<option value="{{n}}" {{'selected' if n==24}}>{{t}}</option>{% endfor %}
           </select></div>
         </div>
         <small id="expiry-time"></small>
