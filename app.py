@@ -47,7 +47,7 @@ def log(event):
 def cleanup():
     with lock:
         db.execute("DELETE FROM ranges WHERE until<=?",(time.time(),))
-        for key, in db.execute("SELECT id FROM files WHERE expires<=?",(time.time(),)).fetchall():
+        for key, in db.execute("SELECT id FROM files WHERE expires IS NOT NULL AND expires<=?",(time.time(),)).fetchall():
             try:
                 (root/key).unlink(missing_ok=True)
             except OSError:
@@ -151,7 +151,7 @@ def page():
         cleanup()
         with lock:
             data=file_page({})
-            data['expiring']=db.execute('SELECT * FROM files ORDER BY expires,rowid DESC LIMIT 4').fetchall()
+            data['expiring']=db.execute('SELECT * FROM files WHERE expires IS NOT NULL ORDER BY expires,rowid DESC LIMIT 4').fetchall()
             data['types']=dict(db.execute('SELECT filekind(name),sum(size) FROM files GROUP BY 1'))
             data['total']=sum(data['types'].values())
             data['active']=db.execute('SELECT count(*) FROM files LEFT JOIN policy USING(id) WHERE enabled AND (coalesce(cap,0)=0 OR hits<cap)').fetchone()[0]
@@ -163,10 +163,10 @@ db.create_function('filekind',1,lambda name:EXTENSIONS.get(name.rsplit('.',1)[-1
 db.create_function('fold',1,str.casefold)
 
 def file_page(args):
-    order={'size':'size DESC,','hits':'hits DESC,','end':'expires,'}.get(args.get('sort'),'')
+    order={'size':'size DESC,','hits':'hits DESC,','end':'expires IS NULL,expires,'}.get(args.get('sort'),'')
     where={'paused':'NOT enabled','active':'enabled AND (coalesce(cap,0)=0 OR hits<cap)',
-           'spent':'enabled AND cap>0 AND hits>=cap','locked':'length(pw)>0',
-           'soon':'expires<unixepoch()+86400'}.get(args.get('filter'),'1')
+       'spent':'enabled AND cap>0 AND hits>=cap','locked':'length(pw)>0',
+       'soon':'expires IS NOT NULL AND expires<unixepoch()+86400'}.get(args.get('filter'),'1')
     params=[]
     if args.get('kind','')!='':
         where+=' AND filekind(name)=?'
@@ -222,7 +222,7 @@ def upload():
     note=request.args.get("note","")[:300]
     if not 0<=cap<=100000: abort(400)
     name=request.args.get("name","")[:180]
-    if not size or not name or any(ord(c)<32 or c in "/\\" for c in name) or hours not in (1/6,0.5,1,6,12,24,72,168): abort(400)
+    if not size or not name or any(ord(c)<32 or c in "/\\ " for c in name) or hours not in (0,1/6,0.5,1,6,12,24,72,168): abort(400)
     if name.split(".")[-1].lower() in config("blocked").lower().split(","): abort(400)
     if not config("fullFile") and size>config("limit")*1048576: abort(413)
     raw=direct_requested(name,size)
@@ -249,7 +249,7 @@ def upload():
                 db.execute("INSERT INTO policy VALUES(?,?,?,?)",(key,pw,cap,note))
                 if raw:db.execute("INSERT INTO direct_text VALUES(?)",(key,))
                 record("up",size)
-                db.execute("INSERT INTO files VALUES(?,?,?,?,1,0)",(key,name,size,int(time.time()+3600*hours)))
+                db.execute("INSERT INTO files VALUES(?,?,?,?,1,0)",(key,name,size,int(time.time()+3600*hours) if hours else None))
                 db.commit()
             except Exception:
                 db.rollback()
@@ -291,7 +291,7 @@ def continuation(key):
     return bool(offset>0 and db.execute("SELECT 1 FROM ranges WHERE ticket=? AND fileid=? AND offset=? AND until>?",(ticket,key,offset,time.time())).fetchone())
 
 def lookup(key):
-    row=db.execute("SELECT f.name,f.size,f.expires,f.hits,p.pw,p.cap,p.note FROM files f LEFT JOIN policy p USING(id) WHERE f.id=? AND enabled AND expires>?",(key,time.time())).fetchone()
+    row=db.execute("SELECT f.name,f.size,f.expires,f.hits,p.pw,p.cap,p.note FROM files f LEFT JOIN policy p USING(id) WHERE f.id=? AND enabled AND (expires IS NULL OR expires>?)",(key,time.time())).fetchone()
     if not row or row[5] and row[3]>=row[5] and not continuation(key): abort(404)
     return row
 @app.get('/f/<key>')
@@ -445,7 +445,7 @@ def manage():
             name=request.form["name"].strip()
             cap=request.form.get("cap",type=int)
             duration=request.form.get("duration",type=int)
-            if not name or len(name)>180 or any(ord(c)<32 or c in "/\\ " and c!=" " for c in name) or cap is None or not 0<=cap<=100000 or duration not in (0,1,24,168): abort(400)
+            if not name or len(name)>180 or any(ord(c)<32 or c in "/\\ " and c!=" " for c in name) or cap is None or not 0<=cap<=100000 or duration not in (-1,0,1,24,168): abort(400)
             if name.split(".")[-1].lower() in config("blocked").lower().split(","): abort(400)
             row=db.execute("SELECT expires FROM files WHERE id=?",(key,)).fetchone()
             if not row: abort(404)
@@ -453,7 +453,7 @@ def manage():
             pw=old[0] if old else ""
             if request.form.get("remove"): pw=""
             elif request.form.get("password"): pw=generate_password_hash(request.form["password"])
-            end=int(time.time()+duration*3600) if duration else row[0]
+            end=None if duration==-1 else (int(time.time()+duration*3600) if duration else row[0])
             db.execute("DELETE FROM ranges WHERE fileid=?",(key,))
             db.execute("UPDATE files SET name=?,expires=? WHERE id=?",(name,end,key))
             db.execute("INSERT OR REPLACE INTO policy VALUES(?,?,?,?)",(key,pw,cap,request.form["note"][:300]))
