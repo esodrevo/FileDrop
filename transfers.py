@@ -113,7 +113,7 @@ def install(a):
         cap=args.get('cap',0,type=int)
         name=args.get('name','')
         if not size or size<1 or not name or len(name)>180 or any(ord(c)<32 or c in "/\\" for c in name): abort(400)
-        if not 0<=cap<=100000 or hours not in (1/6,0.5,1,6,12,24,72,168): abort(400)
+        if not 0<=cap<=100000 or hours not in (0,1/6,0.5,1,6,12,24,72,168): abort(400)
         raw=a.direct_requested(name,size)
         password=unquote(request.headers.get('X-Password',''))
         if len(password)>256: abort(400)
@@ -212,7 +212,7 @@ def install(a):
             try:
                 db.execute('BEGIN')
                 db.execute('INSERT INTO policy VALUES(?,?,?,?)',(key,pw,cap,note))
-                db.execute('INSERT INTO files VALUES(?,?,?,?,1,0)',(key,name,size,int(time.time()+3600*hours)))
+                db.execute('INSERT INTO files VALUES(?,?,?,?,1,0)',(key,name,size,int(time.time()+3600*hours) if hours else None))
                 db.execute('INSERT INTO receipts VALUES(?,?,?,?)',(k,sec,key,time.time()+600))
                 if raw:db.execute("INSERT INTO direct_text VALUES(?)",(key,))
                 forget(k)
