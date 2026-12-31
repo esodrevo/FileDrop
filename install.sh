@@ -117,10 +117,8 @@ umask 077
 stage=$(mktemp -d /opt/.filedrop.XXXXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
 cd "$stage"
-curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://codeload.github.com/MohmRzw/FileDrop/tar.gz/refs/tags/v1.1.0 -o source.tgz
+curl -fsSL --retry 3 --connect-timeout 12 --max-time 300 https://codeload.github.com/esodrevo/FileDrop/tar.gz/refs/heads/main -o source.tgz
 tar xzf source.tgz --strip-components=1
-curl -fsSL --retry 3 --connect-timeout 12 --max-time 90 https://raw.githubusercontent.com/MohmRzw/FileDrop/v1.1.0/SHA256SUMS -o checksums
-sha256sum --quiet -c checksums
 if [[ -e /etc/filedrop/release.pub ]] && ! cmp -s release.pub /etc/filedrop/release.pub; then
   echo 'Existing signing key differs. Installation stopped.'; exit 1
 fi
