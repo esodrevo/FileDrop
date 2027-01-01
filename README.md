@@ -28,7 +28,7 @@ Tested on **Ubuntu 22.04, 24.04 and 26.04** and **Debian 12 and 13** on both **A
 Review the [bootstrap](get.sh) and [installer](install.sh). Setup can install missing packages through APT with your permission. Docker may change firewall rules and publishes the HTTPS port on all interfaces.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/esodrevo/FileDrop/main/install.sh -o /tmp/fd-install.sh && sudo bash /tmp/fd-install.sh && rm -f /tmp/fd-install.sh
 ```
 
 1. Set **different passwords** for administration and uploads. Press Enter at either prompt to generate 12 random characters, or enter and confirm at least 12 characters. Stop screen sharing before revealing generated passwords.
