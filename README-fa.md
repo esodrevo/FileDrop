@@ -32,7 +32,7 @@
 <div dir="ltr">
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MohmRzw/FileDrop/main/get.sh | bash
+curl -fsSL https://raw.githubusercontent.com/esodrevo/FileDrop/main/install.sh -o /tmp/fd-install.sh && sudo bash /tmp/fd-install.sh && rm -f /tmp/fd-install.sh
 ```
 
 </div>
